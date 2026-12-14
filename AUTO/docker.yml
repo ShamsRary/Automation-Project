@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale-nas
+    hostname: ugreen-tailscale
+    environment:
+      - TS_AUTHKEY=tskey-auth-kXQNJdz3Xg11CNTRL-bkXgeFk4tsZecPedfW8TtZssCbr9rELTG
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+    volumes:
+      - tailscale_data:/var/lib/tailscale
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:oraclelinux9
+    container_name: crossy-word-mysql
+    depends_on:
+      - tailscale
+    network_mode: service:tailscale
+    environment:
+      - MYSQL_ROOT_PASSWORD=crossy-word-mysql-pass
+      - MYSQL_DATABASE=crossy-word-mysql_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  tailscale_data:
